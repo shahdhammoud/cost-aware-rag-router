@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ragroute"
+version = "1.0.0"
+description = "A trained, cost-aware router that decides, per RAG request, whether a small or a large language model should answer."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Shahd Hammoud" }]
+dependencies = [
+    "catboost==1.2.10",
+    "numpy==2.4.2",
+    "pandas==3.0.1",
+    "pyarrow==26.0.1",
+    "pydantic==2.12.5",
+    "scikit-learn==1.9.1",
+    "tiktoken==0.12.0",
+    "torch==2.10.0",
+    "transformers==5.3.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+research = ["matplotlib==3.10.8", "shap==0.54.1"]
+
+[project.scripts]
+ragroute = "ragroute.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: needs the local encoder (downloads ~130 MB once) or runs the full evaluation",
+]
+addopts = "-ra"

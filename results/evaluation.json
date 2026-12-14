@@ -1,0 +1,61 @@
+{
+ "references": [
+  {
+   "policy": "always SLM",
+   "to_llm": 0.0,
+   "pct_of_llm_quality": 0.5759,
+   "usd_1k": 0.3608
+  },
+  {
+   "policy": "always LLM",
+   "to_llm": 1.0,
+   "pct_of_llm_quality": 1.0,
+   "usd_1k": 4.9578
+  },
+  {
+   "policy": "WeightedRuleBasedRoutingPolicy",
+   "to_llm": 0.2084,
+   "pct_of_llm_quality": 0.7551,
+   "usd_1k": 1.2064
+  },
+  {
+   "policy": "SLMRoutingPolicy",
+   "to_llm": 0.8741,
+   "pct_of_llm_quality": 0.9706,
+   "usd_1k": 4.666
+  },
+  {
+   "policy": "perfect router (ceiling)",
+   "to_llm": 0.5282,
+   "pct_of_llm_quality": 1.0262,
+   "usd_1k": 3.1592
+  }
+ ],
+ "router": [
+  {
+   "goal": "match_rules_cost",
+   "to_llm": 0.2156,
+   "pct_of_llm_quality": 0.8411,
+   "usd_1k": 1.2048,
+   "P_vs_rules": 1.0,
+   "P_vs_slm_router": 0.0
+  },
+  {
+   "goal": "match_slm_router_cost",
+   "to_llm": 0.9064,
+   "pct_of_llm_quality": 1.0028,
+   "usd_1k": 4.6217,
+   "P_vs_rules": 1.0,
+   "P_vs_slm_router": 1.0
+  },
+  {
+   "goal": "quality_95",
+   "to_llm": 0.59,
+   "pct_of_llm_quality": 0.9533,
+   "usd_1k": 3.1265,
+   "P_vs_rules": 1.0,
+   "P_vs_slm_router": 0.0537
+  }
+ ],
+ "protocol": "3 seeds x grouped stratified 5-fold, threshold on inner grouped 4-fold, group bootstrap B=4000"
+}

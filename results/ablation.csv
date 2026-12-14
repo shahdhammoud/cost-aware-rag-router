@@ -1,0 +1,16 @@
+variant,goal,to_llm,pct_of_llm_quality,usd_1k,P_vs_rules,P_vs_slm_router
+X1 + X2 + task (final),match_rules_cost,0.2156,0.8411,1.2048,1.0,0.0
+X1 + X2 + task (final),match_slm_router_cost,0.9064,1.0028,4.6217,1.0,1.0
+X1 + X2 + task (final),quality_95,0.59,0.9533,3.1265,1.0,0.0537
+X1 + task,match_rules_cost,0.2166,0.8388,1.2132,1.0,0.0
+X1 + task,match_slm_router_cost,0.9122,1.0024,4.6366,1.0,1.0
+X1 + task,quality_95,0.5813,0.9537,3.1301,1.0,0.0806
+X2 + task,match_rules_cost,0.219,0.7581,1.1858,0.5625,0.0
+X2 + task,match_slm_router_cost,0.9214,0.9923,4.6588,1.0,0.9837
+X2 + task,quality_95,0.7617,0.955,3.8578,1.0,0.0768
+X1 + X2 (no task),match_rules_cost,0.2229,0.8359,1.238,0.9999,0.0
+X1 + X2 (no task),match_slm_router_cost,0.9117,1.0011,4.6354,1.0,0.9999
+X1 + X2 (no task),quality_95,0.6286,0.952,3.2683,1.0,0.0353
+task only,match_rules_cost,0.275,0.7435,1.335,0.4342,0.0
+task only,match_slm_router_cost,0.8181,0.9822,4.2832,1.0,0.8784
+task only,quality_95,0.7106,0.9541,3.6882,1.0,0.2688

@@ -1,0 +1,38 @@
+{
+ "group_share": {
+  "X1 static": 0.835,
+  "X2 local encoder": 0.096,
+  "task": 0.068
+ },
+ "per_feature_mean_abs": {
+  "doc_tok_mean": 0.12895,
+  "lex_gap12": 0.08631,
+  "doc_tok_std": 0.0743,
+  "ctx_tokens": 0.07209,
+  "task": 0.05443,
+  "bm25_mean": 0.04626,
+  "lex_max": 0.03937,
+  "q_avg_word_len": 0.03725,
+  "bm25_min": 0.02969,
+  "doc_tok_max": 0.02577,
+  "cosL_std": 0.02111,
+  "q_tokens": 0.01989,
+  "cosL_max": 0.01943,
+  "lex_min": 0.01839,
+  "lex_mean": 0.01626,
+  "q_words": 0.01352,
+  "q_ttr": 0.01121,
+  "q_digits": 0.01021,
+  "cosL_mean": 0.00973,
+  "bm25_gap12": 0.00919,
+  "docdocL_cos_mean": 0.00804,
+  "bm25_max": 0.00801,
+  "cosL_n_above_06": 0.00787,
+  "cosL_min": 0.00589,
+  "n_docs": 0.00573,
+  "q_questions": 0.00472,
+  "cosL_gap12": 0.00465,
+  "lex_std": 0.00431,
+  "bm25_std": 0.00357
+ }
+}
