@@ -163,9 +163,10 @@ def s_existing():
             ["FrugalGPT, AutoMix", "cascade: answer small, verify, escalate", "yes", "partly", "pays for both models on escalation"],
             ["RouteLLM, Hybrid LLM", "learned router from preference data", "no", "yes", "general chat; ignores documents and price"],
             ["Sakana Fugu, Copilot Fusion", "router among frontier models", "–", "yes", "needs frontier models and a large budget"],
+            ["Sber CHORUS (Dec 2026)", "9B LLM router + panel of LLMs with a judge", "yes (9B)", "yes", "general tasks; GPU and 10k training tasks"],
             ["This work", "CatBoost on query + document statistics; predicts LLM gain per extra $", "no", "yes",
              "needs in-domain labels (691 questions)"]]
-    shapes = table(0.46, 1.25, [2.75, 3.6, 1.3, 0.9, 3.85], rows, sz=11, row_h=0.42, bold_col=0)
+    shapes = table(0.46, 1.25, [2.75, 3.6, 1.3, 0.9, 3.85], rows, sz=11, row_h=0.37, bold_col=0)
     stages = [("Stage 1 · Sep–Nov", "Routing among small models", "prompt-only router lost to a simple policy"),
               ("Stage 2 · Nov", "Small agents", "a 9B model alone beat every combination"),
               ("Stage 3 · Nov–Dec", "Open Fugu", "one open 27B ties Fugu on code; headroom ≤ 2 pts"),
@@ -185,7 +186,8 @@ def s_existing():
     notes = ("Existing solutions fall into four groups. The framework's own two policies; cascades such as FrugalGPT, "
              "which pay for both models when they escalate; learned routers such as RouteLLM, built for general chat "
              "and blind to retrieved documents and prices; and frontier-scale routers such as Sakana's Fugu or "
-             "GitHub's Copilot Fusion. I did not start here. Over three earlier stages I tried routing among small "
+             "GitHub's Copilot Fusion. The topic is current: on 15 December Sber AI released CHORUS, a 9-billion-parameter "
+             "router plus an ensemble of models; it solves a much bigger problem than ours. I did not start here. Over three earlier stages I tried routing among small "
              "models, small agents, and an open version of Fugu. The honest finding was that on general tasks one strong "
              "model is hard to beat, and we had no budget for frontier routing. But in RAG the request itself — the "
              "question and the retrieved documents — tells a lot about when a small model is enough. That is the approach.")

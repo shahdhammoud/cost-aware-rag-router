@@ -48,7 +48,23 @@ LLM's, and on 80 of the 691 questions it is even better. Small models (below abo
 seen as the right default for many narrow, repetitive steps in agentic and RAG systems [8]. The open question is
 *which* requests can safely stay on the small model.
 
-### 2.3 Why route per request
+### 2.3 The problem is current
+
+Large industrial labs are working on the same question right now. On 15 December 2026 Sber AI released **CHORUS** [14],
+an open-source system with two parts:
+
+- a trained 9B router that predicts whether a small model will solve a task;
+- an ensemble in which several LLMs answer and a judge model picks the best answer.
+
+On the LLMRouterBench benchmark its router keeps 92.7% of GPT-5 quality at 58% lower cost. Their comparison table
+also shows a quality above 100% of the large model, for RouteLLM (104.3% of GPT-5): the same effect as our 100.3%
+(Section 10.3).
+
+CHORUS addresses a much larger problem than this project: general tasks and agents, a 9B neural router that needs a
+GPU, and training on about 10,000 tasks from 19 benchmarks. This project solves a much smaller, specific task: one SLM
+and one LLM inside a RAG pipeline, decided by a CatBoost model on cheap text statistics, trained on 691 questions.
+
+### 2.4 Why route per request
 
 There are three simple strategies:
 
@@ -136,6 +152,10 @@ this report is made at exactly those budgets.
 - **Frontier-scale routing.** Sakana AI's Fugu [5] trains a small "manager" model that decides which frontier closed
   model handles each step of a task. GitHub's Copilot Fusion [6] is an industry example of routing among coding
   agents to cut cost. Both route between agents and frontier models, not between models for individual RAG steps.
+- **Sber AI CHORUS** [14] (December 2026) combines a trained 9B router, which predicts from the task text whether a
+  small model solves it on the first try, with an ensemble of LLMs and a judge. It targets general tasks and agents.
+  On LLMRouterBench its router keeps 92.7% of GPT-5 quality at 58% lower cost. These numbers come from different
+  data and models, so they cannot be compared directly with ours.
 
 ### 4.3 Comparison
 
@@ -148,6 +168,7 @@ this report is made at exactly those budgets.
 | Hybrid LLM [3] | No | Yes (quality-gap predictor) | Via threshold | No (query only) |
 | AutoMix [4] | Yes (small answer + self-verification) | Partly | Yes | No |
 | Fugu [5], Copilot Fusion [6] | Yes (a manager model) | Yes | Yes | No (agent steps) |
+| Sber CHORUS router [14] | Yes (a 9B model, on GPU) | Yes (10k tasks, 19 benchmarks) | Via threshold | No (task text only) |
 | **This work** | **No** | **Yes** | **Yes (gain per extra dollar)** | **Yes** |
 
 ### 4.4 Chosen approach and why
@@ -676,3 +697,4 @@ No API call is needed to reproduce any number in this report.
 11. S. Xiao et al. *C-Pack: Packaged Resources to Advance General Chinese Embedding* (BGE). 2023. arXiv:2309.07597.
 12. S. Robertson, H. Zaragoza. *The Probabilistic Relevance Framework: BM25 and Beyond.* 2009.
 13. M. Proskurin. *itmo_slm_flow* (SLMFlow): SLM/LLM routing framework for RAG pipelines. MSc work, ITMO University.
+14. Sber AI (R&D NLP SberAI). *Одна LLM хорошо, а CHORUS лучше* [One LLM is good, but CHORUS is better]. Habr, 15 December 2026. https://habr.com/ru/companies/sberbank/articles/1120294/ ; code: https://github.com/ai-forever/CHORUS

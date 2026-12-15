@@ -211,7 +211,7 @@ add(
 add(
   H1("1  Introduction"),
   P("Large language models (LLMs) are expensive to call, yet many requests in a production pipeline could be served by a much smaller model. " +
-    "Routing, that is, deciding per request which model answers, is the natural way to exploit this, and a growing body of work proposes cascades [1, 2], learned routers [3, 4] and, recently, small models that orchestrate frontier models [5, 6]. " +
+    "Routing, that is, deciding per request which model answers, is the natural way to exploit this, and a growing body of work proposes cascades [1, 2], learned routers [3, 4] and, recently, small models that orchestrate frontier models [5, 6] and industrial router-plus-ensemble systems [14]. " +
     "Belcak et al. [7] argue that small language models (SLMs, below roughly 10B parameters) are sufficient for many agentic sub-tasks."),
   P("Our own experience was more sobering. Over three preliminary studies (Section 3), we tried routing among small models on general benchmarks, letting a larger model take over from a failing small agent, and an open reproduction of a frontier-model router. " +
     "Once the evaluation was made honest (pre-registered tests, split oracles, grouped splits), the headroom was small: on general tasks and at frontier scale one strong model was hard to beat by routing."),
@@ -235,7 +235,10 @@ add(
   P("**Learned routers.** RouteLLM [3] learns routers between a strong and a weak model from preference data. Hybrid LLM [4] routes queries between a small and a large model according to a predicted quality difference with a tunable threshold. " +
     "Our target is close in spirit to Hybrid LLM; we differ in dividing the prediction by the task's extra cost, in using cheap non-neural features of the retrieved documents, and in training one router for several RAG tasks with task-specific metrics."),
   P("**Routing among frontier models.** Sakana AI's Fugu [5] trains a small manager model that chooses which frontier model performs each step of a task. GitHub's Copilot Fusion [6] is an industry example of routing among coding agents to reduce cost. " +
-    "Our Stage 3 (Section 3) attempted an open version of Fugu."),
+    "Our Stage 3 (Section 3) attempted an open version of Fugu. " +
+    "Sber AI's CHORUS [14] combines a 9B neural router, which predicts from the task text whether a small model solves the task, with an ensemble of LLMs and a judge; on LLMRouterBench its router keeps 92.7% of GPT-5 quality at 58% lower cost. " +
+    "These systems target general tasks and agents and need GPU-served neural routers and large training sets; we address a much smaller problem, one SLM/LLM pair inside RAG pipelines, with a CPU-friendly tree model. " +
+    "Note that CHORUS also reports a router above 100% of the large model's quality (RouteLLM, 104.3% of GPT-5), the effect we discuss in Section 6.4."),
   P("**Small language models.** Belcak et al. [7] argue that SLMs below about 10B parameters are the economical default for agentic systems, with larger models used selectively. Our question, when a small model suffices, is the operational side of this argument."),
   P("**SLMFlow.** SLMFlow [9], the MSc work of M. Proskurin, implements RAG pipelines for reranking, context compression and question answering, in which each request is routed between an SLM and an LLM. It ships two policies. " +
     "The *weighted rule-based policy* combines hand-weighted rules over query and document features computed with spaCy and a tokenizer. " +
@@ -414,6 +417,7 @@ const refs = [
   "S. M. Lundberg, S.-I. Lee. A Unified Approach to Interpreting Model Predictions. NeurIPS 2017.",
   "S. Xiao et al. C-Pack: Packaged Resources to Advance General Chinese Embedding. arXiv:2309.07597, 2023.",
   "S. Robertson, H. Zaragoza. The Probabilistic Relevance Framework: BM25 and Beyond. Foundations and Trends in Information Retrieval, 2009.",
+  "Sber AI (R&D NLP SberAI). One LLM is good, but CHORUS is better [in Russian]. Habr, 15 Dec 2026. https://habr.com/ru/companies/sberbank/articles/1120294/ (code: https://github.com/ai-forever/CHORUS)",
 ];
 refs.forEach((r, i) => children.push(new Paragraph({
   alignment: AlignmentType.LEFT, spacing: { after: 50, line: 240 }, indent: { left: 454, hanging: 454 },
