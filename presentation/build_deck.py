@@ -229,7 +229,7 @@ def s_arch():
 def s_tests():
     rows = [["Metric (691 held-out questions)", "Rules policy", "SLM-router policy", "This router"],
             ["Quality at $1.21 / 1k (rules' cost)", "75.5%", "–", "84.1%"],
-            ["Quality at $4.67 / 1k (SLM-router cost)", "–", "97.1%", "100.3%"],
+            ["Quality at $4.67 / 1k (SLM-router cost)", "–", "97.1%", "100%"],
             ["Cost to keep 95% quality, $ / 1k", "always LLM: 4.96", "", "3.13 (−37%)"],
             ["Decision time, median", "385 ms (CPU)", "8.3 s (API call)", "40 ms GPU / 0.79 s CPU"],
             ["Extra model calls per request", "0", "1", "0"]]
@@ -250,8 +250,8 @@ def s_tests():
     shapes += textbox(0.46, 4.15, 6.15, 2.4, tests, fill=LIGHT, inset=0.12)
     shapes += textbox(6.75, 4.15, 6.1, 2.4, proto, fill=LIGHT, inset=0.12)
     notes = ("Here are the results, all on held-out data. At exactly the rules policy's cost, the router keeps 84.1% of "
-             "large-model quality instead of 75.5%. At the SLM-router's cost it reaches 100.3% instead of 97.1% — above "
-             "100% because on 80 questions the small model is actually better, and the router keeps them there. To keep "
+             "large-model quality instead of 75.5%. At the SLM-router's cost it matches the large model: 100% instead of 97.1%. "
+             "That is possible because on 80 questions the small model is actually better, and the router keeps them there. To keep "
              "95% quality it costs $3.13 instead of $4.96 per thousand requests: 37% less. The decision takes about 40 "
              "milliseconds on a GPU and needs no extra call. Thresholds are chosen only on inner folds, splits are grouped "
              "so duplicates cannot leak, and in every bootstrap resample we beat both policies. Thirty-two tests check "
@@ -292,7 +292,7 @@ def s_proto():
 
 def s_results():
     shapes = (stat(0.46, 1.2, 4.0, "84.1% vs 75.5%", "quality at the rules policy's cost")
-              + stat(4.66, 1.2, 4.0, "100.3% vs 97.1%", "quality at the SLM-router policy's cost")
+              + stat(4.66, 1.2, 4.0, "100% vs 97.1%", "quality at the SLM-router policy's cost")
               + stat(8.86, 1.2, 4.0, "−37% cost", "for 95% of LLM quality ($3.13 vs $4.96 / 1k)"))
     done = [para(run("Developed and tested", 14, b=True, color=ACCENT), after=4)] + [
         para(run(t, 12), bullet=True, after=2) for t in [
@@ -323,7 +323,7 @@ def s_results():
 def s_extra():
     shapes = picture("rIdS", 0.46, 1.2, 5.6, 3.68, "SHAP", "Feature importance")
     rows = [["Features (same protocol)", "@ rules cost", "@ SLM-router cost", "95%: $ / 1k"],
-            ["X1 + X2 + task (final)", "84.1%", "100.3%", "3.13"],
+            ["X1 + X2 + task (final)", "84.1%", "100%", "3.13"],
             ["X1 + task", "83.9%", "100.2%", "3.13"],
             ["X1 + X2 (no task)", "83.6%", "100.1%", "3.27"],
             ["X2 + task", "75.8%", "99.2%", "3.86"],
