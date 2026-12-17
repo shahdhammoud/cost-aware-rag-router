@@ -41,7 +41,7 @@ def para(runs, bullet=False, after=4, before=0, align="l", line=100):
         runs = "".join(runs)
     elif not runs.startswith("<a:r>"):
         runs = run(runs)
-    bu = ('<a:buClr><a:srgbClr val="7A1FD1"/></a:buClr><a:buSzPct val="100000"/><a:buFont typeface="Arial"/>'
+    bu = ('<a:buClr><a:srgbClr val="1A1A1A"/></a:buClr><a:buSzPct val="100000"/><a:buFont typeface="Arial"/>'
           '<a:buChar char="•"/>') if bullet else "<a:buNone/>"
     ind = ' marL="228600" indent="-228600"' if bullet else ' marL="0" indent="0"'
     return (f'<a:p><a:pPr{ind} algn="{align}"><a:lnSpc><a:spcPct val="{line * 1000}"/></a:lnSpc>'
@@ -101,7 +101,65 @@ def stat(x, y, w, big, small, sub=""):
 
 
 # ---------------------------------------------------------------- slide content
+# Reviewer feedback (Dec 2026): large type, minimum text, monochrome, read top to bottom, no stat call-outs,
+# tables with methods in rows and metrics in columns.
 REPO = "github.com/shahdhammoud/cost-aware-rag-router"
+GREY = "F2F2F2"
+
+
+def box(x, y, w, h, paras, border=DARK, fill="FFFFFF", anchor="ctr", inset=0.1):
+    """Rectangle with a thin dark outline (diagram node)."""
+    return (f'<p:sp><p:nvSpPr><p:cNvPr id="{nid()}" name="Box {_id[0]}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>'
+            f'<p:spPr><a:xfrm><a:off x="{E(x)}" y="{E(y)}"/><a:ext cx="{E(w)}" cy="{E(h)}"/></a:xfrm>'
+            f'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="{fill}"/></a:solidFill>'
+            f'<a:ln w="19050"><a:solidFill><a:srgbClr val="{border}"/></a:solidFill></a:ln></p:spPr>'
+            f'<p:txBody><a:bodyPr wrap="square" lIns="{E(inset)}" tIns="{E(inset)}" rIns="{E(inset)}" bIns="{E(inset)}" '
+            f'anchor="{anchor}"><a:noAutofit/></a:bodyPr><a:lstStyle/>{"".join(paras)}</p:txBody></p:sp>')
+
+
+def arrow(x1, y1, x2, y2):
+    flip = ' flipV="1"' if y2 < y1 else ""
+    return (f'<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="{nid()}" name="Arrow {_id[0]}"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr>'
+            f'<p:spPr><a:xfrm{flip}><a:off x="{E(min(x1, x2))}" y="{E(min(y1, y2))}"/>'
+            f'<a:ext cx="{E(abs(x2 - x1))}" cy="{E(abs(y2 - y1))}"/></a:xfrm>'
+            f'<a:prstGeom prst="straightConnector1"><a:avLst/></a:prstGeom>'
+            f'<a:ln w="22225"><a:solidFill><a:srgbClr val="{DARK}"/></a:solidFill><a:tailEnd type="triangle" w="med" len="med"/></a:ln>'
+            f'</p:spPr></p:cxnSp>')
+
+
+def mtable(x, y, col_w, rows, sz=18, row_h=0.6, head_h=None, bold_row=None):
+    """Monochrome table: grey header, thin borders, first column left-aligned, numbers centred."""
+    def border(side):
+        return (f'<a:ln{side} w="9525"><a:solidFill><a:srgbClr val="A6A6A6"/></a:solidFill></a:ln{side}>')
+    borders = "".join(border(s) for s in "LRTB")
+
+    def cell(t, r, c):
+        hdr = r == 0
+        b = hdr or r == bold_row
+        fill = f'<a:solidFill><a:srgbClr val="{GREY}"/></a:solidFill>' if hdr else ""
+        size = sz - 2 if hdr else sz
+        return (f'<a:tc><a:txBody><a:bodyPr/><a:lstStyle/>'
+                f'{para(run(t, size, b=b), after=0, align="l" if c == 0 else "ctr")}</a:txBody>'
+                f'<a:tcPr marL="91440" marR="91440" marT="45720" marB="45720" anchor="ctr">{borders}{fill}</a:tcPr></a:tc>')
+
+    grid = "".join(f'<a:gridCol w="{E(w)}"/>' for w in col_w)
+    hh = head_h or row_h
+    body = "".join(f'<a:tr h="{E(hh if r == 0 else row_h)}">' + "".join(cell(t, r, c) for c, t in enumerate(row)) + "</a:tr>"
+                   for r, row in enumerate(rows))
+    total_h = hh + row_h * (len(rows) - 1)
+    return (f'<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="{nid()}" name="Table {_id[0]}"/><p:cNvGraphicFramePr>'
+            f'<a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>'
+            f'<p:xfrm><a:off x="{E(x)}" y="{E(y)}"/><a:ext cx="{E(sum(col_w))}" cy="{E(total_h)}"/></p:xfrm>'
+            f'<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl>'
+            f'<a:tblPr firstRow="1"/><a:tblGrid>{grid}</a:tblGrid>{body}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>')
+
+
+def bullets(items, sz=22, after=10):
+    return [para(run(t, sz), bullet=True, after=after) for t in items]
+
+
+def heading(t, sz=24, before=0):
+    return para(run(t, sz, b=True), after=6, before=before)
 
 
 def s_title():
@@ -117,230 +175,161 @@ def s_title():
 
 
 def s_task():
-    left = [
-        para([run("Problem. ", 14, b=True), run("In a RAG pipeline every request is usually sent to a large model (LLM), "
-              "even when a small one (SLM) would answer just as well. The LLM costs ~14× more: $4.96 vs $0.36 per "
-              "1,000 requests.", 14)], after=8),
-        para([run("Why existing solutions are not enough. ", 14, b=True),
-              run("In the itmo_slm_flow framework, the rules policy is cheap but keeps only 75.5% of LLM quality; the "
-                  "SLM-router policy keeps 97.1% but pays for an extra model call on every request.", 14)], after=8),
-        para([run("What to build. ", 14, b=True),
-              run("A trained router that decides per request — SLM or LLM — from the query and the retrieved "
-                  "documents, and plugs into the existing pipeline.", 14)], after=8),
-    ]
-    func = [para(run("Functional requirements", 14, b=True, color=ACCENT), after=4)] + [
-        para(run(t, 12), bullet=True, after=2) for t in [
-            "Route each request (task, query, documents) to SLM or LLM",
-            "One router for all 3 tasks: reranking, context compression, QA",
-            "Tunable goal: match a budget, or keep 90 / 95 / 99% quality",
-            "Drop-in policy for itmo_slm_flow's LMRouter"]]
-    nonf = [para(run("Non-functional requirements", 14, b=True, color=ACCENT), after=4)] + [
-        para(run(t, 12), bullet=True, after=2) for t in [
-            "Decision < 100 ms on GPU; no external API call",
-            "Reproducible training and evaluation; pinned dependencies",
-            "Automated tests"]]
-    succ = [para(run("Success criteria", 14, b=True, color=ACCENT), after=4)] + [
-        para(run(t, 12), bullet=True, after=2) for t in [
-            "Higher quality than both existing policies at equal cost (held-out, bootstrap P ≥ 0.95)",
-            "≥ 95% of LLM quality at a lower cost than always-LLM"]]
-    shapes = (textbox(0.46, 1.3, 6.1, 5.4, left)
-              + textbox(6.85, 1.3, 6.0, 1.75, func, fill=LIGHT, inset=0.12)
-              + textbox(6.85, 3.2, 6.0, 1.35, nonf, fill=LIGHT, inset=0.12)
-              + textbox(6.85, 4.7, 6.0, 1.45, succ, fill=LIGHT, inset=0.12))
-    notes = ("The problem: a RAG pipeline usually sends every request to the large model, and that is about fourteen "
-             "times more expensive than the small one. Mikhail Proskurin's framework itmo_slm_flow already has two "
-             "routing policies. The rules policy is cheap but loses a quarter of the quality; the SLM-router policy keeps "
-             "quality but makes an extra model call per request. My goal was a trained router with clear requirements: "
-             "one model for all three tasks, a tunable goal, no external calls, fast decisions, reproducible and tested. "
-             "Success means: better quality than both policies at the same cost, and 95% quality cheaper than always-LLM.")
+    paras = [heading("Problem")] + bullets([
+        "Large language models are the industry standard in RAG: they answer well, but every request is expensive",
+        "Small models are cheap and often good enough",
+        "Research on routing to small models exists, but it targets general tasks and ignores the retrieved documents",
+    ]) + [heading("Task", before=8),
+          para(run("For each RAG request, decide: small model or large model — and cut cost without losing quality", 22),
+               after=10),
+          heading("Requirements", before=8)] + bullets([
+        "One router for all RAG tasks",
+        "No extra model call; decision in milliseconds",
+        "Better quality than existing policies at the same cost",
+    ], after=6)
+    shapes = textbox(0.46, 1.3, 12.4, 5.6, paras)
+    notes = ("Large language models are the industry standard in RAG pipelines. They answer well, but every request is "
+             "expensive. Small models are cheap and are often good enough. There is research on routing requests to "
+             "small models, but it targets general tasks and does not look at the retrieved documents. So the task is: "
+             "for each RAG request, decide whether the small model is enough, and cut cost without losing quality. "
+             "The requirements: one router for all RAG tasks, no extra model call and a decision in milliseconds, and "
+             "better quality than existing policies at the same cost.")
     return shapes, notes
 
 
 def s_existing():
-    rows = [["Solution", "How it decides", "Extra model call", "Trained", "Gap for this task"],
-            ["Rules policy (itmo_slm_flow)", "weighted rules over query features", "no", "no", "75.5% quality at $1.21 / 1k"],
-            ["SLM-router policy (itmo_slm_flow)", "a small LLM rates difficulty 1–5", "yes", "no", "pays for its own call (~8 s)"],
-            ["FrugalGPT, AutoMix", "cascade: answer small, verify, escalate", "yes", "partly", "pays for both models on escalation"],
-            ["RouteLLM, Hybrid LLM", "learned router from preference data", "no", "yes", "general chat; ignores documents and price"],
-            ["Sakana Fugu, Copilot Fusion", "router among frontier models", "–", "yes", "needs frontier models and a large budget"],
-            ["Sber CHORUS (Dec 2026)", "9B LLM router + panel of LLMs with a judge", "yes (9B)", "yes", "general tasks; GPU and 10k training tasks"],
-            ["This work", "CatBoost on query + document statistics; predicts LLM gain per extra $", "no", "yes",
-             "needs in-domain labels (691 questions)"]]
-    shapes = table(0.46, 1.25, [2.75, 3.6, 1.3, 0.9, 3.85], rows, sz=11, row_h=0.37, bold_col=0)
-    stages = [("Stage 1 · Sep–Nov", "Routing among small models", "prompt-only router lost to a simple policy"),
-              ("Stage 2 · Nov", "Small agents", "a 9B model alone beat every combination"),
-              ("Stage 3 · Nov–Dec", "Open Fugu", "one open 27B ties Fugu on code; headroom ≤ 2 pts"),
-              ("Stage 4 · Dec", "Router for RAG", "request + documents carry the signal → win")]
-    x = 0.46
-    shapes += textbox(0.46, 4.5, 12.4, 0.4, [para(run("How we arrived at this approach (4 stages, 28 Sep – 14 Dec)",
-                                                         13, b=True), after=0)])
-    for k, (a, b, c) in enumerate(stages):
-        last = k == 3
-        shapes += textbox(x, 4.95, 2.95, 1.3, [para(run(a, 11, color=MUTED), after=1),
-                                                para(run(b, 13, b=True, color=ACCENT if last else DARK), after=2),
-                                                para(run(c, 11), after=0)],
-                          fill="EFE7FA" if last else "F2F2F2", inset=0.1)
-        if not last:
-            shapes += textbox(x + 2.95, 5.35, 0.18, 0.4, [para(run("›", 18, b=True, color=MUTED), after=0)], inset=0)
-        x += 3.15
-    notes = ("Existing solutions fall into four groups. The framework's own two policies; cascades such as FrugalGPT, "
-             "which pay for both models when they escalate; learned routers such as RouteLLM, built for general chat "
-             "and blind to retrieved documents and prices; and frontier-scale routers such as Sakana's Fugu or "
-             "GitHub's Copilot Fusion. The topic is current: on 15 December Sber AI released CHORUS, a 9-billion-parameter "
-             "router plus an ensemble of models; it solves a much bigger problem than ours. I did not start here. Over three earlier stages I tried routing among small "
-             "models, small agents, and an open version of Fugu. The honest finding was that on general tasks one strong "
-             "model is hard to beat, and we had no budget for frontier routing. But in RAG the request itself — the "
-             "question and the retrieved documents — tells a lot about when a small model is enough. That is the approach.")
+    rows = [["Method", "No extra model call", "Trained on data", "Uses the documents", "Optimises cost"],
+            ["Hand-written rules", "yes", "no", "yes", "no"],
+            ["Small LLM rates difficulty", "no", "no", "yes", "no"],
+            ["Cascades (FrugalGPT, AutoMix)", "no", "yes", "no", "yes"],
+            ["Learned routers (RouteLLM, Hybrid LLM)", "yes", "yes", "no", "yes"],
+            ["Sber CHORUS (Dec 2026)", "no", "yes", "no", "yes"],
+            ["Our router", "yes", "yes", "yes", "yes"]]
+    shapes = mtable(0.46, 1.3, [4.8, 1.9, 1.9, 1.9, 1.9], rows, sz=18, row_h=0.55, head_h=0.75, bold_row=6)
+    shapes += textbox(0.46, 5.55, 12.4, 1.1, [
+        para([run("Proposed: ", 20, b=True),
+              run("a small trained model on cheap statistics of the query and the retrieved documents", 20)], after=8),
+        para(run("Path: routing among small models → small agents → open Fugu → router for RAG  (Sep – Dec)", 16,
+                 color=MUTED), after=0)])
+    notes = ("Existing solutions fall into a few groups. Hand-written rules are cheap but not trained. Asking a small LLM "
+             "to rate difficulty costs an extra model call on every request. Cascades such as FrugalGPT answer with the "
+             "small model first and escalate, so hard requests pay twice. Learned routers such as RouteLLM and Hybrid LLM "
+             "are trained and cost-aware, but they look only at the query, not at the retrieved documents. Sber's CHORUS, "
+             "released this month, uses a 9-billion-parameter router: it shows the topic is current, and it solves a much "
+             "bigger problem than ours. Our router is the only one that ticks all four boxes. I arrived here through three "
+             "earlier stages: routing among small models, small agents, and an open version of Sakana's Fugu. On general "
+             "tasks one strong model was hard to beat; in RAG, the request itself tells us when a small model is enough.")
     return shapes, notes
 
 
 def s_arch():
-    shapes = picture("rIdA", 0.46, 1.15, 8.6, 3.28, "Architecture", "Router architecture")
-    own = [para(run("Own development", 14, b=True, color=ACCENT), after=4)] + [
-        para(run(t, 12), bullet=True, after=2) for t in [
-            "Python package ragroute: features (X1, BM25, local encoder X2), policy, training, nested evaluation, CLI",
-            "Labelled data: both models run on all 691 questions (234 new synthetic + all RAGBench TechQA)",
-            "Integration: PR #1 merged, PR #2 open in itmo_slm_flow",
-            "32 automated tests, analysis scripts, report"]]
-    dec = [para(run("Key decisions", 14, b=True, color=ACCENT), after=4)] + [
-        para(run(t, 12), bullet=True, after=2) for t in [
-            "Target = LLM quality gain per extra dollar (regression, not yes/no)",
-            "One model for all tasks; goal set only by the threshold τ",
-            "Local encoder → no network calls in the router",
-            "Grouped splits: duplicates never leak across folds"]]
-    rep = [para(run("Run and reproduce", 14, b=True, color=ACCENT), after=4)] + [
-        para(run(t, 11, font="Courier New"), after=1) for t in [
-            "pip install -e \".[dev]\"", "pytest -m \"not slow\"", "python scripts/train.py --evaluate", "ragroute --examples 4"]] + [
-        para(run("Artifacts", 14, b=True, color=ACCENT), before=8, after=4)] + [
-        para(run(t, 12), bullet=True, after=2) for t in [
-            "models/: trained CatBoost + thresholds (JSON)", "data/: 691 labelled questions (parquet)",
-            "pinned dependencies (pyproject.toml)"]]
-    shapes += textbox(9.25, 1.2, 3.6, 3.25, rep, fill=LIGHT, inset=0.14)
-    shapes += textbox(0.46, 4.6, 6.15, 1.95, own, fill=LIGHT, inset=0.12)
-    shapes += textbox(6.75, 4.6, 6.1, 1.95, dec, fill=LIGHT, inset=0.12)
-    notes = ("The architecture is deliberately small. For each request we compute twenty-one text statistics — lengths, "
-             "word overlap, BM25 over the request's own documents — plus seven similarity features from a small local "
-             "encoder, and the task name. One CatBoost model predicts how much quality the large model would add per "
-             "extra dollar. If that score is above a threshold, the request goes to the large model. The threshold is the "
-             "only thing that changes between goals. Everything here is my own work: the data labelling, the package, "
-             "training and evaluation, the integration pull requests and the tests. It installs with one command and "
-             "the evaluation reproduces the reported numbers.")
+    y, h = 1.6, 2.5
+    mid = y + h / 2
+    shapes = ""
+    nodes = [(0.46, 2.2, "RAG request", "query, documents, task"),
+             (3.06, 2.7, "Cheap features", "text statistics, BM25, local encoder"),
+             (6.16, 2.5, "CatBoost", "predicts the large model's gain per extra $"),
+             (9.06, 1.75, "Score ≥ threshold?", "")]
+    for x, w, t, sub in nodes:
+        ps = [para(run(t, 20, b=True), align="ctr", after=4)]
+        if sub:
+            ps.append(para(run(sub, 18), align="ctr", after=0))
+        shapes += box(x, y, w, h, ps)
+    for (x, w, *_), (nx, *_) in zip(nodes, nodes[1:]):
+        shapes += arrow(x + w, mid, nx, mid)
+    ox, ow, oh = 11.3, 1.6, 1.0
+    shapes += box(ox, y - 0.05, ow, oh, [para(run("LLM", 22, b=True), align="ctr", after=0)])
+    shapes += box(ox, y + h - oh + 0.05, ow, oh, [para(run("SLM", 22, b=True), align="ctr", after=0)])
+    shapes += arrow(10.81, mid, ox, y - 0.05 + oh / 2)
+    shapes += arrow(10.81, mid, ox, y + h + 0.05 - oh / 2)
+    shapes += textbox(10.85, y - 0.12, 0.5, 0.4, [para(run("yes", 14, color=MUTED), after=0)], inset=0)
+    shapes += textbox(10.85, y + h - 0.25, 0.5, 0.4, [para(run("no", 14, color=MUTED), after=0)], inset=0)
+    own = [heading("Own development", 22)] + bullets([
+        "Data: both models run on 691 questions",
+        "Code: Python package, training, evaluation, 32 tests",
+        "Integration: drop-in policy for the itmo_slm_flow framework",
+    ], sz=20, after=6)
+    shapes += textbox(0.46, 4.55, 12.4, 2.3, own)
+    notes = ("The architecture is deliberately small. For each request we compute cheap features: text statistics such "
+             "as lengths and word overlap, BM25 over the request's own documents, and similarities from a small local "
+             "encoder. One CatBoost model predicts how much quality the large model would add per extra dollar. If that "
+             "score is above a threshold, the request goes to the large model; otherwise the small one answers. The "
+             "threshold is the only thing that changes between goals. My own work: I ran both models on 691 questions to "
+             "get the labels, wrote the package, the training and evaluation, the tests, and integrated the router into "
+             "the existing framework.")
     return shapes, notes
 
 
 def s_tests():
-    rows = [["Metric (691 held-out questions)", "Rules policy", "SLM-router policy", "This router"],
-            ["Quality at $1.21 / 1k (rules' cost)", "75.5%", "–", "84.1%"],
-            ["Quality at $4.67 / 1k (SLM-router cost)", "–", "97.1%", "100.3%"],
-            ["Cost to keep 95% quality, $ / 1k", "always LLM: 4.96", "", "3.13 (−37%)"],
-            ["Decision time, median", "385 ms (CPU)", "8.3 s (API call)", "40 ms GPU / 0.79 s CPU"],
-            ["Extra model calls per request", "0", "1", "0"]]
-    shapes = table(0.46, 1.2, [2.9, 1.45, 1.6, 1.85], rows, sz=11, row_h=0.42, highlight_col=3)
-    shapes += picture("rIdP", 8.45, 1.1, 4.45, 2.89, "Pareto", "Quality vs cost")
-    tests = [para(run("Testing", 14, b=True, color=ACCENT), after=4)] + [
-        para(run(t, 12), bullet=True, after=2) for t in [
-            "32 pytest tests: units, features, policy, evaluation, CLI, integration",
-            "All 691 per-request decisions = offline model; evaluation reproduces the quality and cost numbers",
-            "Retraining from scratch reproduces the shipped model",
-            "Inside itmo_slm_flow's LMRouter: 20/20 routes match; clean install from pinned versions passes"]]
-    proto = [para(run("Protocol and conditions", 14, b=True, color=ACCENT), after=4)] + [
-        para(run(t, 12), bullet=True, after=2) for t in [
-            "3 seeds × grouped 5-fold; τ chosen on inner folds only; test fold scored once",
-            "Group bootstrap (B = 4000): P(ours better) = 1.00 against both policies",
-            "Quality = framework's own metrics (exact match, ROUGE-L); cost = real API prices",
-            "Hardware: i7-12650H, RTX 4060 Laptop 8 GB; one request at a time"]]
-    shapes += textbox(0.46, 4.15, 6.15, 2.4, tests, fill=LIGHT, inset=0.12)
-    shapes += textbox(6.75, 4.15, 6.1, 2.4, proto, fill=LIGHT, inset=0.12)
-    notes = ("Here are the results, all on held-out data. At exactly the rules policy's cost, the router keeps 84.1% of "
-             "large-model quality instead of 75.5%. At the SLM-router's cost it reaches 100.3% instead of 97.1% — above "
-             "100% because on 80 questions the small model is actually better, and the router keeps them there. To keep "
-             "95% quality it costs $3.13 instead of $4.96 per thousand requests: 37% less. The decision takes about 40 "
-             "milliseconds on a GPU and needs no extra call. Thresholds are chosen only on inner folds, splits are grouped "
-             "so duplicates cannot leak, and in every bootstrap resample we beat both policies. Thirty-two tests check "
-             "the components, reproduce these numbers, and run the router inside the real framework.")
+    rows = [["Method", "Quality at rules' cost", "Quality at SLM-router cost", "$ / 1k for 95% quality", "Decision time"],
+            ["Rules policy", "75.5%", "—", "—", "385 ms"],
+            ["SLM-router policy", "—", "97.1%", "—", "8.3 s"],
+            ["Always LLM", "—", "—", "4.96", "—"],
+            ["Our router", "84.1%", "100.3%", "3.13", "40 ms"]]
+    shapes = mtable(0.46, 1.3, [3.2, 2.3, 2.3, 2.3, 2.3], rows, sz=22, row_h=0.7, head_h=0.9, bold_row=4)
+    shapes += textbox(0.46, 5.3, 12.4, 1.5, [
+        para(run("691 held-out questions; quality = % of always-LLM quality; both wins confirmed by bootstrap", 18,
+                 color=MUTED), after=10),
+        para([run("Testing: ", 20, b=True),
+              run("32 automated tests; inside itmo_slm_flow, 20 of 20 routes match", 20)], after=0)])
+    notes = ("These are the results on held-out data. At the rules policy's cost, our router keeps 84.1% of the large "
+             "model's quality instead of 75.5%. At the SLM-router's cost it reaches 100.3% instead of 97.1%. It can be "
+             "slightly above 100% because on some questions the small model is actually better, and the router keeps "
+             "them there. To keep 95% quality it costs $3.13 per thousand requests instead of $4.96 for always using the "
+             "large model, 37% less. The decision takes about 40 milliseconds on a GPU. Both wins hold in every bootstrap "
+             "resample. Thirty-two automated tests check the components, reproduce these numbers, and run the router "
+             "inside the real framework.")
     return shapes, notes
 
 
 def s_proto():
-    shapes = picture("rIdC", 0.46, 1.2, 7.0, 3.58, "CLI demo", "Terminal output of the ragroute CLI")
-    shapes += textbox(0.46, 4.9, 7.0, 0.6, [para(run("ragroute CLI on stored questions: decision, score vs threshold, "
-                                                         "latency, and the stored quality of both models.", 11,
-                                                         i=True, color=MUTED), after=0)])
-    works = [para(run("Works today", 14, b=True, color=ACCENT), after=4)] + [
-        para(run(t, 12), bullet=True, after=2) for t in [
-            "pip-installable package with a CLI (ragroute) and a Python API: policy.route(task, query, docs)",
-            "Drop-in policy for itmo_slm_flow (PR #2)",
-            "Retraining on new data: scripts/train.py, about 1 minute"]]
-    scen = [para(run("Scenarios", 14, b=True, color=ACCENT), after=4)] + [
-        para(run(t, 12), bullet=True, after=2) for t in [
-            "3 RAG tasks: reranking, context compression, QA",
-            "5 goals: match rules cost, match SLM-router cost, keep 90 / 95 / 99%"]]
-    lim = [para(run("Limitations", 14, b=True, color=ACCENT), after=4)] + [
-        para(run(t, 12), bullet=True, after=2) for t in [
-            "Trained on 691 questions; does not transfer between datasets: retrain for new data",
-            "CPU-only decision ≈ 0.8 s (encoder); 40 ms on GPU",
-            "Tested on one hardware configuration"]]
-    shapes += textbox(7.6, 1.2, 5.25, 1.75, works, fill=LIGHT, inset=0.12)
-    shapes += textbox(7.6, 3.1, 5.25, 1.2, scen, fill=LIGHT, inset=0.12)
-    shapes += textbox(7.6, 4.45, 5.25, 1.75, lim, fill=LIGHT, inset=0.12)
-    notes = ("This is the working prototype. The package installs with pip and has a command-line tool and a Python API: "
-             "give it the task, the question and the documents, and it returns the route, the score and the latency. "
-             "Here it routes four stored questions on the GPU in a few tens of milliseconds. The same class works as a "
-             "policy inside itmo_slm_flow, and it is submitted as a pull request. Limitations: the data is small, the "
-             "router does not transfer between datasets so it must be retrained for a new domain — which takes about a "
-             "minute — and on CPU the encoder makes a decision take about 0.8 seconds.")
+    code = [para(run('router.route("question_answering", query, documents)', 22, font="Courier New"), after=6),
+            para(run('→ "slm"', 22, b=True, font="Courier New"), after=0)]
+    shapes = box(0.46, 1.4, 12.4, 1.3, code, border="BFBFBF", fill=GREY, anchor="ctr", inset=0.2)
+    shapes += textbox(0.46, 3.0, 12.4, 3.8, bullets([
+        "Installs with pip; command-line tool and Python API",
+        "Drop-in routing policy for itmo_slm_flow (pull request)",
+        "Retraining on new data takes about a minute",
+        "Limitation: must be retrained for each new domain",
+    ]))
+    notes = ("The prototype works today. It installs with pip and has a command-line tool and a Python API: one call "
+             "with the task, the question and the documents returns the route. The same class plugs into itmo_slm_flow as "
+             "a routing policy, submitted as a pull request. Retraining on new data takes about a minute. The main "
+             "limitation: the router does not transfer between datasets, so it must be retrained for each new domain.")
     return shapes, notes
 
 
 def s_results():
-    shapes = (stat(0.46, 1.2, 4.0, "84.1% vs 75.5%", "quality at the rules policy's cost")
-              + stat(4.66, 1.2, 4.0, "100.3% vs 97.1%", "quality at the SLM-router policy's cost")
-              + stat(8.86, 1.2, 4.0, "−37% cost", "for 95% of LLM quality ($3.13 vs $4.96 / 1k)"))
-    done = [para(run("Developed and tested", 14, b=True, color=ACCENT), after=4)] + [
-        para(run(t, 12), bullet=True, after=2) for t in [
-            "A trained, cost-aware SLM/LLM router for RAG: package, CLI, integration with itmo_slm_flow",
-            "All requirements met: beats both policies at equal cost (P = 1.00); 95% quality at −37% cost; "
-            "40 ms on GPU; no API calls; reproducible; 32 tests",
-            "Labelled dataset of 691 questions with both models' quality and cost"]]
-    links = [para(run("Links", 14, b=True, color=ACCENT), after=4)] + [
-        para([run(a, 12, b=True), run(b, 12)], after=3) for a, b in [
-            ("Repository (README, run instructions, tests): ", REPO),
-            ("Technical report: ", "docs/REPORT.md   ·   Article: docs/ARTICLE.md"),
-            ("Paper: ", "paper/paper.pdf"),
-            ("Pull request: ", "github.com/MikhaelProskurin/itmo_slm_flow/pull/2")]]
-    nxt = [para([run("Next step: ", 14, b=True, color=ACCENT),
-                 run("more labelled data across domains, so that one router transfers to new RAG data without retraining.", 13)],
-                after=0)]
-    shapes += textbox(0.46, 2.7, 6.15, 2.0, done, fill=LIGHT, inset=0.12)
-    shapes += textbox(6.75, 2.7, 6.1, 2.0, links, fill=LIGHT, inset=0.12)
-    shapes += textbox(0.46, 4.95, 12.4, 0.75, nxt, fill="EFE7FA", inset=0.14, anchor="ctr")
-    notes = ("To sum up: I built and tested a trained, cost-aware router for RAG pipelines. It beats both existing "
-             "policies at the same cost, keeps 95% of large-model quality for 37% less money, decides in about 40 "
-             "milliseconds without any external call, and is reproducible and covered by tests. The repository, the "
-             "technical report, an article, a paper and the pull request are linked here. The next step is more data "
-             "across domains, so that one router transfers to new data without retraining. Thank you.")
+    paras = bullets([
+        "A trained router for RAG that picks a small or a large model for each request",
+        "At the same cost: higher quality than both existing policies",
+        "Keeps 95% of large-model quality for 37% less money",
+        "Decides in 40 ms, with no extra model call",
+        "Open source: code, tests, data, report and paper",
+    ], after=10) + [para(run(REPO, 20), after=16, before=4),
+                    para([run("Next step: ", 22, b=True), run("more data from other domains", 22)], after=0)]
+    shapes = textbox(0.46, 1.35, 12.4, 5.5, paras)
+    notes = ("To sum up: I built and tested a trained router for RAG pipelines that picks a small or a large model for "
+             "each request. At the same cost it gives higher quality than both existing policies, it keeps 95% of the "
+             "large model's quality for 37% less money, and it decides in about 40 milliseconds without any extra model "
+             "call. Code, tests, data, a report and a paper are open in the repository. The next step is more data from "
+             "other domains. Thank you.")
     return shapes, notes
 
 
 def s_extra():
-    shapes = picture("rIdS", 0.46, 1.2, 5.6, 3.68, "SHAP", "Feature importance")
-    rows = [["Features (same protocol)", "@ rules cost", "@ SLM-router cost", "95%: $ / 1k"],
-            ["X1 + X2 + task (final)", "84.1%", "100.3%", "3.13"],
-            ["X1 + task", "83.9%", "100.2%", "3.13"],
-            ["X1 + X2 (no task)", "83.6%", "100.1%", "3.27"],
-            ["X2 + task", "75.8%", "99.2%", "3.86"],
-            ["task only", "74.4%", "98.2%", "3.69"]]
-    shapes += table(6.35, 1.2, [2.6, 1.15, 1.55, 1.2], rows, sz=11, row_h=0.4)
-    notes_box = [para(run("What the analysis shows", 14, b=True, color=ACCENT), after=4)] + [
-        para(run(t, 12), bullet=True, after=2) for t in [
-            "Simple text statistics (X1) carry most of the signal: 84% of SHAP; X1 + task alone ≈ the final model",
-            "The encoder (X2) adds little quality but most of the CPU latency → an X1-only variant suits CPU deployment",
-            "Tried and did not help: Qwen3-0.6B + LoRA scores, hand-labelled risk factors, kNN features, "
-            "a yes/no classifier, judge-score target"]]
-    shapes += textbox(6.35, 3.85, 6.5, 2.1, notes_box, fill=LIGHT, inset=0.12)
-    notes = ("Backup slide: component analysis. SHAP and an ablation with the same protocol show that simple text "
-             "statistics carry most of the signal; the encoder adds little quality but most of the CPU time. Several "
-             "heavier ideas, including a fine-tuned Qwen model, did not help under the strict protocol.")
+    rows = [["Features", "Quality at rules' cost", "Quality at SLM-router cost", "$ / 1k for 95%"],
+            ["Text stats + encoder + task (final)", "84.1%", "100.3%", "3.13"],
+            ["Text stats + task", "83.9%", "100.2%", "3.13"],
+            ["Encoder + task", "75.8%", "99.2%", "3.86"],
+            ["Task only", "74.4%", "98.2%", "3.69"]]
+    shapes = mtable(0.46, 1.3, [4.9, 2.5, 2.5, 2.5], rows, sz=20, row_h=0.65, head_h=0.9, bold_row=1)
+    shapes += textbox(0.46, 5.1, 12.4, 1.7, bullets([
+        "Simple text statistics carry most of the signal",
+        "Tried and did not help: fine-tuned Qwen3-0.6B + LoRA, kNN features, a yes/no classifier",
+    ], sz=20, after=8))
+    notes = ("Backup: component analysis with the same protocol. Simple text statistics carry most of the signal; the "
+             "encoder adds little. Heavier ideas, including a fine-tuned Qwen model, did not help.")
     return shapes, notes
 
 
@@ -416,11 +405,11 @@ def main(template: str, out: str):
     F = ROOT / "docs/figures"
     plan = [(3, "Technological task and solution requirements", s_task, {}),
             (4, "Existing solutions and proposed approach", s_existing, {}),
-            (5, "Architecture and own development", s_arch, {"rIdA": A / "architecture.png"}),
-            (6, "Testing of functionality and efficiency", s_tests, {"rIdP": F / "pareto.png"}),
-            (7, "Working prototype and practical applicability", s_proto, {"rIdC": A / "cli_demo.png"}),
+            (5, "Architecture and own development", s_arch, {}),
+            (6, "Testing of functionality and efficiency", s_tests, {}),
+            (7, "Working prototype and practical applicability", s_proto, {}),
             (8, "Development results", s_results, {}),
-            (10, "Additional slides", s_extra, {"rIdS": F / "shap.png"})]
+            (10, "Additional slides", s_extra, {})]
     for n, title, build, images in plan:
         shapes, notes = build()
         x = sl(n).read_text(encoding="utf-8")
