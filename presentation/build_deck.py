@@ -182,10 +182,10 @@ def s_task():
     ]) + [heading("Task", before=8),
           para(run("For each RAG request, decide: small model or large model — and cut cost without losing quality", 22),
                after=10),
-          heading("Requirements", before=8)] + bullets([
+          heading("Requirements and success criteria", before=8)] + bullets([
         "One router for all RAG tasks",
         "No extra model call; decision in milliseconds",
-        "Better quality than existing policies at the same cost",
+        "Success: better quality than existing policies at the same cost",
     ], after=6)
     shapes = textbox(0.46, 1.3, 12.4, 5.6, paras)
     notes = ("Large language models are the industry standard in RAG pipelines. They answer well, but every request is "
@@ -244,11 +244,15 @@ def s_arch():
     shapes += arrow(10.81, mid, ox, y + h + 0.05 - oh / 2)
     shapes += textbox(10.85, y - 0.12, 0.5, 0.4, [para(run("yes", 14, color=MUTED), after=0)], inset=0)
     shapes += textbox(10.85, y + h - 0.25, 0.5, 0.4, [para(run("no", 14, color=MUTED), after=0)], inset=0)
-    own = [heading("Own development", 22)] + bullets([
-        "Data: both models run on 691 questions",
-        "Code: Python package, training, evaluation, 32 tests",
-        "Integration: drop-in policy for the itmo_slm_flow framework",
-    ], sz=20, after=6)
+    own = [para([run("Own development: ", 20, b=True),
+                 run("data for 691 questions, Python package, training, evaluation, tests, integration", 20)],
+                bullet=True, after=8),
+           para([run("Key decision: ", 20, b=True),
+                 run("predict the large model's gain per extra $, so one threshold sets the budget", 20)],
+                bullet=True, after=8),
+           para([run("Reproducible: ", 20, b=True),
+                 run("pip install with pinned versions; one script retrains and re-evaluates", 20)],
+                bullet=True, after=0)]
     shapes += textbox(0.46, 4.55, 12.4, 2.3, own)
     notes = ("The architecture is deliberately small. For each request we compute cheap features: text statistics such "
              "as lengths and word overlap, BM25 over the request's own documents, and similarities from a small local "
@@ -256,7 +260,8 @@ def s_arch():
              "score is above a threshold, the request goes to the large model; otherwise the small one answers. The "
              "threshold is the only thing that changes between goals. My own work: I ran both models on 691 questions to "
              "get the labels, wrote the package, the training and evaluation, the tests, and integrated the router into "
-             "the existing framework.")
+             "the existing framework. The key decision was to predict the gain per extra dollar, so a single threshold "
+             "sets the budget. Everything installs with pinned versions, and one script retrains and re-evaluates.")
     return shapes, notes
 
 
@@ -267,9 +272,10 @@ def s_tests():
             ["Always LLM", "—", "—", "4.96", "—"],
             ["Our router", "84.1%", "100.3%", "3.13", "40 ms"]]
     shapes = mtable(0.46, 1.3, [3.2, 2.3, 2.3, 2.3, 2.3], rows, sz=22, row_h=0.7, head_h=0.9, bold_row=4)
-    shapes += textbox(0.46, 5.3, 12.4, 1.5, [
+    shapes += textbox(0.46, 5.2, 12.4, 1.7, [
         para(run("691 held-out questions; quality = % of always-LLM quality; both wins confirmed by bootstrap", 18,
-                 color=MUTED), after=10),
+                 color=MUTED), after=4),
+        para(run("Time: one request at a time; Intel i7-12650H CPU, NVIDIA RTX 4060 Laptop GPU", 18, color=MUTED), after=10),
         para([run("Testing: ", 20, b=True),
               run("32 automated tests; inside itmo_slm_flow, 20 of 20 routes match", 20)], after=0)])
     notes = ("These are the results on held-out data. At the rules policy's cost, our router keeps 84.1% of the large "
@@ -278,7 +284,7 @@ def s_tests():
              "them there. To keep 95% quality it costs $3.13 per thousand requests instead of $4.96 for always using the "
              "large model, 37% less. The decision takes about 40 milliseconds on a GPU. Both wins hold in every bootstrap "
              "resample. Thirty-two automated tests check the components, reproduce these numbers, and run the router "
-             "inside the real framework.")
+             "inside the real framework. Times were measured one request at a time on a laptop with an i7 CPU and an RTX 4060 GPU.")
     return shapes, notes
 
 
@@ -289,6 +295,7 @@ def s_proto():
     shapes += textbox(0.46, 3.0, 12.4, 3.8, bullets([
         "Installs with pip; command-line tool and Python API",
         "Drop-in routing policy for itmo_slm_flow (pull request)",
+        "Scenarios: 3 RAG tasks; goal = a budget or 90 / 95 / 99% quality",
         "Retraining on new data takes about a minute",
         "Limitation: must be retrained for each new domain",
     ]))
@@ -302,11 +309,12 @@ def s_proto():
 def s_results():
     paras = bullets([
         "A trained router for RAG that picks a small or a large model for each request",
-        "At the same cost: higher quality than both existing policies",
+        "All requirements met — at the same cost: higher quality than both existing policies",
         "Keeps 95% of large-model quality for 37% less money",
         "Decides in 40 ms, with no extra model call",
         "Open source: code, tests, data, report and paper",
-    ], after=10) + [para(run(REPO, 20), after=16, before=4),
+    ], after=10) + [para([run("Code, README, tests: ", 20, b=True), run(REPO, 20)], after=4, before=4),
+                    para([run("Technical report: ", 20, b=True), run("docs/REPORT.pdf in the repository", 20)], after=16),
                     para([run("Next step: ", 22, b=True), run("more data from other domains", 22)], after=0)]
     shapes = textbox(0.46, 1.35, 12.4, 5.5, paras)
     notes = ("To sum up: I built and tested a trained router for RAG pipelines that picks a small or a large model for "
