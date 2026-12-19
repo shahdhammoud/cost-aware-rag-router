@@ -166,9 +166,9 @@ def s_title():
     return {
         "top": "[Programme / field of study]",
         "title": "Cost-aware routing between small and large language models in RAG pipelines",
-        "people": [("Student:", True), ("[Full name], group [J4xxx]", False), ("", False),
-                   ("Supervisor:", True), ("[Full name], [degree, position]", False), ("", False),
-                   ("Scientific consultant:", True), ("[Full name], [degree, position]", False)],
+        "people": [("Student:", True), ("Shahd Hammoud, group J4133", False), ("", False),
+                   ("Scientific supervisor:", True), ("Sergey V. Ivanov", False), ("", False),
+                   ("Scientific consultant:", True), ("Maxim V. Dunaev", False)],
         "notes": ("Good afternoon. My project is a trained router that decides, for every request in a RAG pipeline, "
                   "whether a cheap small language model can answer, or whether it is worth paying for a large one."),
     }
