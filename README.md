@@ -133,7 +133,9 @@ among small models, small agents, and an open re-implementation of frontier-mode
   synthetic data generator, the reference policies and the metrics. The router was contributed back as
   [PR #2](https://github.com/MikhaelProskurin/itmo_slm_flow/pull/2).
 - Sergey V. Ivanov: scientific supervisor.
-- Maxim V. Dunaev: scientific consultant; guidance, and the typed-module refactor during code review.
+- Maxim V. Dunaev: scientific consultant; guidance, and the typed-module refactor during code review. Stage 2 of the
+  study extends his work "When Does a Small Model Pay?" ([code](https://github.com/Mawwlle/slm-agents),
+  [project page](https://mawwlle.github.io/slm-agents/)).
 - RAGBench TechQA (Friel et al., 2024) for the real-data questions.
 
 Author: Shahd Hammoud, ITMO University, 2026. Code under the MIT licence (see `LICENSE`). The data in `data/` comes

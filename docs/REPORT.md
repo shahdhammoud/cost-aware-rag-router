@@ -207,7 +207,9 @@ a cheap small model enough, and when is a bigger one worth paying for?* The full
   - The pool of small models reached 0.832, against 0.910 for the 27B model.
   - One positive result was confirmed on fresh data: disagreement between models' outputs detects errors (AUC 0.761 vs 0.519, and 0.863 vs 0.611).
 - **Stage 2 (13 – 22 Nov): small agents.**
-  - Based on the scientific consultant's (Maxim Dunaev's) paper on when a small model pays (19 open models, 221k episodes).
+  - This stage extends the work of the scientific consultant, Maxim Dunaev: his study "When Does a Small Model Pay?" [15]
+    (19 open models, 221k episodes) and its code, `Mawwlle/slm-agents`. He gave us the study to answer its reviewers'
+    feedback and extend it; we added new pre-registered analyses on top of his code and data.
   - From the same failed state of a 4B agent, a 27B takeover recovered 22.9% of tasks against 11.3% for a 4B retry (+11.6 points, p = 0.0001).
   - A "check-and-assist" scheme matched the 27B model at 0.60× its GPU time.
   - But a 9B model alone (44.4%) beat every combined system.
@@ -700,3 +702,4 @@ No API call is needed to reproduce any number in this report.
 12. S. Robertson, H. Zaragoza. *The Probabilistic Relevance Framework: BM25 and Beyond.* 2009.
 13. M. Proskurin. *itmo_slm_flow* (SLMFlow): SLM/LLM routing framework for RAG pipelines. MSc work, ITMO University.
 14. Sber AI (R&D NLP SberAI). *Одна LLM хорошо, а CHORUS лучше* [One LLM is good, but CHORUS is better]. Habr, 15 December 2026. https://habr.com/ru/companies/sberbank/articles/1120294/ ; code: https://github.com/ai-forever/CHORUS
+15. M. Dunaev. *When Does a Small Model Pay? A Pre-Registered Study of Escalation, Harness Routing and Delegation for Agentic Small Language Models.* Preprint, 2026. Code: https://github.com/Mawwlle/slm-agents ; project page: https://mawwlle.github.io/slm-agents/

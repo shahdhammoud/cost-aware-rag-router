@@ -254,7 +254,7 @@ add(
   P("**Stage 1: routing among small models.** We routed tasks from GSM8K, MBPP, MATH-500, IFEval and HumanEval+ among models of at most 10B parameters and compared with a single 27B model. " +
     "A learned prompt-only router lost to the best simple policy, so the pre-registered test G3 failed; the pool of small models reached 0.832 against 0.910 for the 27B model. " +
     "One finding was confirmed on fresh data: disagreement between models' outputs detects errors (AUC 0.761 vs 0.519, and 0.863 vs 0.611, in two confirmatory comparisons)."),
-  P("**Stage 2: small agents.** Within our scientific consultant's study of small agents (19 open models, 221k episodes), we asked what a larger model adds when a small agent fails mid-task. " +
+  P("**Stage 2: small agents.** Extending our scientific consultant's study of small agents [15] (19 open models, 221k episodes), we asked what a larger model adds when a small agent fails mid-task. " +
     "From the same failed state of a 4B agent, a 27B takeover recovered 22.9% of tasks against 11.3% for a 4B retry (+11.6 points, p = 0.0001), and a check-and-assist scheme matched the 27B model at 0.60× its GPU time. " +
     "However, a 9B model alone (44.4%) beat every combined system."),
   P("**Stage 3: an open Fugu.** We tried to reproduce a frontier-model router [5] with open workers on Terminal-Bench 2.1, LiveCodeBench v6, LiveCodeBench Pro, GPQA Diamond and DeepSWE. " +
@@ -418,6 +418,7 @@ const refs = [
   "S. Xiao et al. C-Pack: Packaged Resources to Advance General Chinese Embedding. arXiv:2309.07597, 2023.",
   "S. Robertson, H. Zaragoza. The Probabilistic Relevance Framework: BM25 and Beyond. Foundations and Trends in Information Retrieval, 2009.",
   "Sber AI (R&D NLP SberAI). One LLM is good, but CHORUS is better [in Russian]. Habr, 15 Dec 2026. https://habr.com/ru/companies/sberbank/articles/1120294/ (code: https://github.com/ai-forever/CHORUS)",
+  "M. Dunaev. When Does a Small Model Pay? A Pre-Registered Study of Escalation, Harness Routing and Delegation for Agentic Small Language Models. Preprint, 2026. https://github.com/Mawwlle/slm-agents",
 ];
 refs.forEach((r, i) => children.push(new Paragraph({
   alignment: AlignmentType.LEFT, spacing: { after: 50, line: 240 }, indent: { left: 454, hanging: 454 },
