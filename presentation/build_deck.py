@@ -13,6 +13,10 @@ import tempfile
 import zipfile
 from pathlib import Path
 from xml.sax.saxutils import escape
+import json
+
+# Speaker notes are private: they are read from a local JSON file passed with --notes (not in the repository).
+NOTES: dict = {}
 
 ROOT = Path(__file__).resolve().parents[1]
 EMU = 914400  # per inch
@@ -164,13 +168,12 @@ def heading(t, sz=24, before=0):
 
 def s_title():
     return {
-        "top": "[Programme / field of study]",
+        "top": "Big Data and Machine Learning",
         "title": "Cost-aware routing between small and large language models in RAG pipelines",
-        "people": [("Student:", True), ("[Full name], group [J4xxx]", False), ("", False),
-                   ("Supervisor:", True), ("[Full name], [degree, position]", False), ("", False),
-                   ("Scientific consultant:", True), ("[Full name], [degree, position]", False)],
-        "notes": ("Good afternoon. My project is a trained router that decides, for every request in a RAG pipeline, "
-                  "whether a cheap small language model can answer, or whether it is worth paying for a large one."),
+        "people": [("Student:", True), ("Shahd Hammoud, group J4133", False), ("", False),
+                   ("Scientific supervisor:", True), ("Sergey V. Ivanov", False), ("", False),
+                   ("Scientific consultant:", True), ("Maxim V. Dunaev", False)],
+        "notes": NOTES.get("s_title", ""),
     }
 
 
@@ -188,12 +191,7 @@ def s_task():
         "Success: better quality than existing policies at the same cost",
     ], after=6)
     shapes = textbox(0.46, 1.3, 12.4, 5.6, paras)
-    notes = ("Large language models are the industry standard in RAG pipelines. They answer well, but every request is "
-             "expensive. Small models are cheap and are often good enough. There is research on routing requests to "
-             "small models, but it targets general tasks and does not look at the retrieved documents. So the task is: "
-             "for each RAG request, decide whether the small model is enough, and cut cost without losing quality. "
-             "The requirements: one router for all RAG tasks, no extra model call and a decision in milliseconds, and "
-             "better quality than existing policies at the same cost.")
+    notes = NOTES.get("s_task", "")
     return shapes, notes
 
 
@@ -209,16 +207,9 @@ def s_existing():
     shapes += textbox(0.46, 5.55, 12.4, 1.1, [
         para([run("Proposed: ", 20, b=True),
               run("a small trained model on cheap statistics of the query and the retrieved documents", 20)], after=8),
-        para(run("Path: routing among small models → small agents → open Fugu → router for RAG  (Sep – Dec)", 16,
+        para(run("Path: routing among small models → small agents (extending M. Dunaev’s study) → open Fugu → router for RAG", 16,
                  color=MUTED), after=0)])
-    notes = ("Existing solutions fall into a few groups. Hand-written rules are cheap but not trained. Asking a small LLM "
-             "to rate difficulty costs an extra model call on every request. Cascades such as FrugalGPT answer with the "
-             "small model first and escalate, so hard requests pay twice. Learned routers such as RouteLLM and Hybrid LLM "
-             "are trained and cost-aware, but they look only at the query, not at the retrieved documents. Sber's CHORUS, "
-             "released this month, uses a 9-billion-parameter router: it shows the topic is current, and it solves a much "
-             "bigger problem than ours. Our router is the only one that ticks all four boxes. I arrived here through three "
-             "earlier stages: routing among small models, small agents, and an open version of Sakana's Fugu. On general "
-             "tasks one strong model was hard to beat; in RAG, the request itself tells us when a small model is enough.")
+    notes = NOTES.get("s_existing", "")
     return shapes, notes
 
 
@@ -254,14 +245,7 @@ def s_arch():
                  run("pip install with pinned versions; one script retrains and re-evaluates", 20)],
                 bullet=True, after=0)]
     shapes += textbox(0.46, 4.55, 12.4, 2.3, own)
-    notes = ("The architecture is deliberately small. For each request we compute cheap features: text statistics such "
-             "as lengths and word overlap, BM25 over the request's own documents, and similarities from a small local "
-             "encoder. One CatBoost model predicts how much quality the large model would add per extra dollar. If that "
-             "score is above a threshold, the request goes to the large model; otherwise the small one answers. The "
-             "threshold is the only thing that changes between goals. My own work: I ran both models on 691 questions to "
-             "get the labels, wrote the package, the training and evaluation, the tests, and integrated the router into "
-             "the existing framework. The key decision was to predict the gain per extra dollar, so a single threshold "
-             "sets the budget. Everything installs with pinned versions, and one script retrains and re-evaluates.")
+    notes = NOTES.get("s_arch", "")
     return shapes, notes
 
 
@@ -278,13 +262,7 @@ def s_tests():
         para(run("Time: one request at a time; Intel i7-12650H CPU, NVIDIA RTX 4060 Laptop GPU", 18, color=MUTED), after=10),
         para([run("Testing: ", 20, b=True),
               run("32 automated tests; inside itmo_slm_flow, 20 of 20 routes match", 20)], after=0)])
-    notes = ("These are the results on held-out data. At the rules policy's cost, our router keeps 84.1% of the large "
-             "model's quality instead of 75.5%. At the SLM-router's cost it reaches 100.3% instead of 97.1%. It can be "
-             "slightly above 100% because on some questions the small model is actually better, and the router keeps "
-             "them there. To keep 95% quality it costs $3.13 per thousand requests instead of $4.96 for always using the "
-             "large model, 37% less. The decision takes about 40 milliseconds on a GPU. Both wins hold in every bootstrap "
-             "resample. Thirty-two automated tests check the components, reproduce these numbers, and run the router "
-             "inside the real framework. Times were measured one request at a time on a laptop with an i7 CPU and an RTX 4060 GPU.")
+    notes = NOTES.get("s_tests", "")
     return shapes, notes
 
 
@@ -299,10 +277,7 @@ def s_proto():
         "Retraining on new data takes about a minute",
         "Limitation: must be retrained for each new domain",
     ]))
-    notes = ("The prototype works today. It installs with pip and has a command-line tool and a Python API: one call "
-             "with the task, the question and the documents returns the route. The same class plugs into itmo_slm_flow as "
-             "a routing policy, submitted as a pull request. Retraining on new data takes about a minute. The main "
-             "limitation: the router does not transfer between datasets, so it must be retrained for each new domain.")
+    notes = NOTES.get("s_proto", "")
     return shapes, notes
 
 
@@ -317,11 +292,7 @@ def s_results():
                     para([run("Technical report: ", 20, b=True), run("docs/REPORT.pdf in the repository", 20)], after=16),
                     para([run("Next step: ", 22, b=True), run("more data from other domains", 22)], after=0)]
     shapes = textbox(0.46, 1.35, 12.4, 5.5, paras)
-    notes = ("To sum up: I built and tested a trained router for RAG pipelines that picks a small or a large model for "
-             "each request. At the same cost it gives higher quality than both existing policies, it keeps 95% of the "
-             "large model's quality for 37% less money, and it decides in about 40 milliseconds without any extra model "
-             "call. Code, tests, data, a report and a paper are open in the repository. The next step is more data from "
-             "other domains. Thank you.")
+    notes = NOTES.get("s_results", "")
     return shapes, notes
 
 
@@ -336,8 +307,7 @@ def s_extra():
         "Simple text statistics carry most of the signal",
         "Tried and did not help: fine-tuned Qwen3-0.6B + LoRA, kNN features, a yes/no classifier",
     ], sz=20, after=8))
-    notes = ("Backup: component analysis with the same protocol. Simple text statistics carry most of the signal; the "
-             "encoder adds little. Heavier ideas, including a fine-tuned Qwen model, did not help.")
+    notes = NOTES.get("s_extra", "")
     return shapes, notes
 
 
@@ -364,7 +334,8 @@ def set_notes(un: Path, notes_file: str, text: str):
     m = re.search(r'(<p:sp>(?:(?!</p:sp>).)*?<p:ph type="body"[^>]*/>.*?<p:txBody>.*?<a:lstStyle/>)(.*?)(</p:txBody>)', x, re.S)
     if not m:
         m = re.search(r'(<p:sp>(?:(?!</p:sp>).)*?<p:ph[^>]*idx="1"[^>]*/>.*?<p:txBody>.*?(?:<a:lstStyle/>)?)(.*?)(</p:txBody>)', x, re.S)
-    p.write_text(x[:m.start(2)] + para(run(text, 12)) + x[m.end(2):], encoding="utf-8")
+    body = para(run(text, 12)) if text else '<a:p><a:endParaRPr lang="en-US"/></a:p>'
+    p.write_text(x[:m.start(2)] + body + x[m.end(2):], encoding="utf-8")
 
 
 def add_image_rel(un: Path, slide: str, rid: str, src: Path):
@@ -437,7 +408,7 @@ def main(template: str, out: str):
     lay.write_text(lay.read_text(encoding="utf-8").replace("<a:t>Спасибо</a:t>", "<a:t>Thank you</a:t>")
                    .replace("<a:t>за внимание!</a:t>", "<a:t>for your attention!</a:t>"), encoding="utf-8")
     nf = re.search(r'notesSlides/(notesSlide\d+\.xml)', (un / "ppt/slides/_rels/slide9.xml.rels").read_text()).group(1)
-    set_notes(un, nf, "Thank you. I am happy to answer questions.")
+    set_notes(un, nf, NOTES.get("thanks", ""))
 
     out_p = Path(out).resolve()
     out_p.unlink(missing_ok=True)
@@ -449,4 +420,9 @@ def main(template: str, out: str):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    args = sys.argv[1:]
+    if "--notes" in args:
+        i = args.index("--notes")
+        NOTES.update(json.loads(Path(args[i + 1]).read_text(encoding="utf-8")))
+        del args[i:i + 2]
+    main(args[0], args[1])

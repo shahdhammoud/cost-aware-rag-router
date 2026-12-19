@@ -1,6 +1,6 @@
 # Small models lose on general tasks. In RAG, the request tells you when they don't
 
-*Shahd Hammoud, ITMO University*
+*Shahd Hammoud (group J4133), ITMO University. Scientific supervisor: Sergey V. Ivanov. Scientific consultant: Maxim V. Dunaev.*
 
 For two months we tried to make small language models beat large ones by routing between them. On general tasks we failed, and we can show why. Then we moved to a narrow setting, retrieval-augmented generation (RAG), and found something that does work. The question together with its retrieved documents carries enough signal to tell, before any model is called, whether a small model will do the job. A cheap trained router built mostly on plain text statistics beats both existing routing policies of the `itmo_slm_flow` framework at equal cost. It keeps 95% of large-model quality for 37% less money, and it makes no extra API call.
 
@@ -20,7 +20,7 @@ The project ran in four stages. Each one asked the same question at a different 
 
 **Stage 1 (28 Sep – 18 Nov): routing among small models.** We routed each task to one of several models of up to 10B parameters and compared against a single 27B model on GSM8K, MBPP, MATH-500, IFEval and HumanEval+. Every test was pre-registered: the hypothesis, the metric and the pass criterion were written down before the run. The learned router that looked only at the prompt lost to the best simple policy, so pre-registered test G3 failed. Even the whole pool of small models reached 0.832 against 0.910 for the 27B model. One positive result survived and was confirmed on fresh data: disagreement between models' outputs detects errors (AUC 0.761 vs 0.519, and 0.863 vs 0.611).
 
-**Stage 2 (13 – 22 Nov): small agents.** Here we built on the supervisor's paper "When Does a Small Model Pay?" (19 open models, 221k episodes). We asked what a large model adds when a small agent fails mid-task. From the same failed state of a 4B agent, a 27B takeover recovered 22.9% of tasks against 11.3% for a 4B retry (+11.6 points, p = 0.0001). A "check-and-assist" scheme matched the 27B model at 0.60x its GPU time. But a 9B model alone (44.4%) beat every combined system we built.
+**Stage 2 (13 – 22 Nov): small agents.** Here we extended the work of my scientific consultant, Maxim Dunaev: his study "When Does a Small Model Pay?" (19 open models, 221k episodes; code at github.com/Mawwlle/slm-agents). He gave us the study to answer its reviewers' feedback and to take it further. We asked what a large model adds when a small agent fails mid-task. From the same failed state of a 4B agent, a 27B takeover recovered 22.9% of tasks against 11.3% for a 4B retry (+11.6 points, p = 0.0001). A "check-and-assist" scheme matched the 27B model at 0.60x its GPU time. But a 9B model alone (44.4%) beat every combined system we built.
 
 **Stage 3 (23 Nov – 7 Dec): an open Fugu.** We tried to rebuild Fugu with open models served through OpenRouter, on Terminal-Bench 2.1, LiveCodeBench v6, LiveCodeBench Pro, GPQA Diamond and DeepSWE. One open model of 27B already tied Fugu on code: 92.8 vs 92.9 on LiveCodeBench v6, 87.4 vs 87.8 on LiveCodeBench Pro. The honest routing headroom was at most about 2 points (a "rescue" setup on LiveCodeBench v6 reached 93.9, +1.1). On Terminal-Bench the honest oracle gain was -2.3 (CI -8.1 to +6.4). We spent about $78 and stopped the direction. What remains is a fully logged dataset of every attempt.
 
@@ -113,7 +113,7 @@ decision.route   # "slm" or "llm"
 decision.score   # predicted quality gain of the LLM per extra dollar
 ```
 
-Inside `itmo_slm_flow` the same instance is registered for every task name in `LMRouter.routing_policies`; the class follows the framework's routing protocol. The policy was contributed to the framework through two pull requests: the first (the router accepts any policy, rate-limited calls are retried) is merged, the second adds the policy itself. The supervisor refactored it into typed modules during code review, and we checked that the refactor gives identical decisions on 691 of 691 questions.
+Inside `itmo_slm_flow` the same instance is registered for every task name in `LMRouter.routing_policies`; the class follows the framework's routing protocol. The policy was contributed to the framework through two pull requests: the first (the router accepts any policy, rate-limited calls are retried) is merged, the second adds the policy itself. The scientific consultant, Maxim Dunaev, refactored it into typed modules during code review, and we checked that the refactor gives identical decisions on 691 of 691 questions.
 
 ## How we evaluated
 
@@ -216,4 +216,4 @@ The last command routes five stored questions with the shipped model and prints 
 
 ## Acknowledgements
 
-Thanks to Mikhail Proskurin for the `itmo_slm_flow` framework, its routing policies and the data this work is built on. Thanks to my supervisor for the guidance through all four stages and for the careful code review that shaped the final module.
+Thanks to Mikhail Proskurin for the `itmo_slm_flow` framework, its routing policies and the data this work is built on. Thanks to my scientific supervisor, Sergey V. Ivanov, and to my scientific consultant, Maxim V. Dunaev, for the guidance through all four stages and for the careful code review that shaped the final module.

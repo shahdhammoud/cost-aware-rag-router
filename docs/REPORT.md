@@ -2,7 +2,9 @@
 
 **Technical report, MSc Technological Project**
 
-Shahd Hammoud, ITMO University, December 2026
+Shahd Hammoud, group J4133, ITMO University, December 2026
+
+Scientific supervisor: Sergey V. Ivanov. Scientific consultant: Maxim V. Dunaev.
 
 Repository: `https://github.com/shahdhammoud/cost-aware-rag-router`
 
@@ -205,7 +207,9 @@ a cheap small model enough, and when is a bigger one worth paying for?* The full
   - The pool of small models reached 0.832, against 0.910 for the 27B model.
   - One positive result was confirmed on fresh data: disagreement between models' outputs detects errors (AUC 0.761 vs 0.519, and 0.863 vs 0.611).
 - **Stage 2 (13 – 22 Nov): small agents.**
-  - Based on the supervisor's paper on when a small model pays (19 open models, 221k episodes).
+  - This stage extends the work of the scientific consultant, Maxim Dunaev: his study "When Does a Small Model Pay?" [15]
+    (19 open models, 221k episodes) and its code, `Mawwlle/slm-agents`. He gave us the study to answer its reviewers'
+    feedback and extend it; we added new pre-registered analyses on top of his code and data.
   - From the same failed state of a 4B agent, a 27B takeover recovered 22.9% of tasks against 11.3% for a 4B retry (+11.6 points, p = 0.0001).
   - A "check-and-assist" scheme matched the 27B model at 0.60× its GPU time.
   - But a 9B model alone (44.4%) beat every combined system.
@@ -363,7 +367,7 @@ The deployed `quality_95` threshold is τ = 46.658.
 |---|---|
 | RAG pipelines, task definitions, synthetic data generator, metrics, `LMRouter`, `WeightedRuleBasedRoutingPolicy`, `SLMRoutingPolicy` | Base framework `itmo_slm_flow` (Mikhail Proskurin) |
 | Data collection (both models on all 691 questions, 234 new synthetic questions, RAGBench integration, grouping), the routing method (features, target, cost-aware score, goals), the training and evaluation protocol, the trained model, the analysis, the tests, the CLI, this standalone package, PR #1 and PR #2 | Shahd Hammoud |
-| Splitting the policy code into typed modules with TypedDict schemas during the review of PR #2 (verified to give identical decisions on 691/691 questions) | Supervisor (Maxim Dunaev) |
+| Splitting the policy code into typed modules with TypedDict schemas during the review of PR #2 (verified to give identical decisions on 691/691 questions) | Scientific consultant (Maxim Dunaev) |
 
 ---
 
@@ -568,7 +572,7 @@ download.
 - A clean virtual environment built from the pinned requirements (Python 3.14, CPU PyTorch) passes all tests.
 - The earlier version of the policy in PR #2 was checked end to end through `LMRouter` on all 691 questions: 691/691
   identical decisions.
-- The supervisor's typed refactor was verified to give identical decisions on 691/691 questions.
+- The scientific consultant's typed refactor was verified to give identical decisions on 691/691 questions.
 
 ---
 
@@ -678,7 +682,7 @@ No API call is needed to reproduce any number in this report.
 1. Collect more data, from more sources and with more model pairs, and re-test transfer across datasets.
 2. Build an X1-only variant for CPU-only deployment, since X1 + task is nearly as good as the final model in the
    ablation.
-3. Run the experiments the supervisor plans on supervised fine-tuning and caching, with the router as a component.
+3. Run the experiments the scientific consultant plans on supervised fine-tuning and caching, with the router as a component.
 
 ---
 
@@ -698,3 +702,4 @@ No API call is needed to reproduce any number in this report.
 12. S. Robertson, H. Zaragoza. *The Probabilistic Relevance Framework: BM25 and Beyond.* 2009.
 13. M. Proskurin. *itmo_slm_flow* (SLMFlow): SLM/LLM routing framework for RAG pipelines. MSc work, ITMO University.
 14. Sber AI (R&D NLP SberAI). *Одна LLM хорошо, а CHORUS лучше* [One LLM is good, but CHORUS is better]. Habr, 15 December 2026. https://habr.com/ru/companies/sberbank/articles/1120294/ ; code: https://github.com/ai-forever/CHORUS
+15. M. Dunaev. *When Does a Small Model Pay? A Pre-Registered Study of Escalation, Harness Routing and Delegation for Agentic Small Language Models.* Preprint, 2026. Code: https://github.com/Mawwlle/slm-agents ; project page: https://mawwlle.github.io/slm-agents/
