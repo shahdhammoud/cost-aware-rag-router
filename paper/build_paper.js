@@ -191,7 +191,9 @@ add(
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 200 },
     children: [new TextRun({ text: "Text Statistics Know When a Small Model Is Enough: Cost-Aware SLM/LLM Routing for Retrieval-Augmented Generation", bold: true, font: FONT, size: 32 })] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 40 }, children: [new TextRun({ text: "Shahd Hammoud (group J4133)", font: FONT, size: 24 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 280 }, children: [new TextRun({ text: "ITMO University, Saint Petersburg, Russia", font: FONT, size: 22, italics: true })] }),
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, children: [new TextRun({ text: "ITMO University, Saint Petersburg, Russia", font: FONT, size: 22, italics: true })] }),
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 20 }, children: [new TextRun({ text: "Scientific supervisor: Sergey V. Ivanov", font: FONT, size: 22 })] }),
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 280 }, children: [new TextRun({ text: "Scientific consultant: Maxim V. Dunaev", font: FONT, size: 22 })] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 80 }, children: [new TextRun({ text: "Abstract", bold: true, font: FONT, size: 22 })] }),
   new Paragraph({ alignment: AlignmentType.JUSTIFIED, indent: { left: 567, right: 567 }, spacing: { after: 280, line: 240 },
     children: runs(
